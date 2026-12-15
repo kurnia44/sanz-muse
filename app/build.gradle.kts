@@ -50,8 +50,8 @@ android {
         applicationId = "com.elsanz.sanzmuse"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.6.1"
+        versionCode = 23
+        versionName = "1.6.2"
 
         buildConfigField("String", "SPACE_MASK_HEX", "\"$spaceMaskHex\"")
         buildConfigField("String", "SPACE_EP_HEX", "\"$spaceEndpointHex\"")

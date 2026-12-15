@@ -904,7 +904,7 @@ class MuseWebViewManager {
                   el = document.createElement('style');
                   el.id = id;
                   el.textContent =
-                    'html{filter:invert(1) hue-rotate(180deg);background:#fff !important;}' +
+                    'html{filter:invert(1) hue-rotate(180deg) brightness(1.14) contrast(0.93) saturate(1.06);background:#fff !important;}' +
                     'img,video,canvas,picture,[style*="background-image"]' +
                     '{filter:invert(1) hue-rotate(180deg);}';
                   document.head.appendChild(el);

@@ -58,6 +58,9 @@ peraja atas fondasi awalnya.
 
 ## Changelog
 
+### v1.6.2 — Halaman Muse lebih putih
+- Tema terang halaman Muse diputihkan lagi agar menyatu dengan header putih
+
 ### v1.6.1 — Geser halaman pindah tab
 - Geser halaman ke kiri/kanan untuk berpindah tab (Akun, Monitor, Grup,
   Pengaturan), animasi mengikuti arah geseran
