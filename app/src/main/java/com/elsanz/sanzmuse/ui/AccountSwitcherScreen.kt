@@ -2,7 +2,12 @@ package com.elsanz.sanzmuse.ui
 
 import android.graphics.BitmapFactory
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -172,6 +177,8 @@ fun AccountSwitcherScreen(
     onStartUpdateDownload: () -> Unit = {},
     onToggleCardSound: (Boolean) -> Unit = {},
     onToggleBackgroundMonitor: (Boolean) -> Unit = {},
+    onExportBackup: () -> String = { "" },
+    onImportBackup: (String) -> Int = { -1 },
     modifier: Modifier = Modifier
 ) {
     var inspectingAccountId by remember { mutableStateOf<String?>(null) }
@@ -191,10 +198,26 @@ fun AccountSwitcherScreen(
     MonitorCanvasBackground(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
           Box(modifier = Modifier.fillMaxSize().hazeSource(navHazeState)) {
-            Crossfade(
+            AnimatedContent(
                 targetState = selectedHomeTab,
-                animationSpec = tween(durationMillis = 150),
-                label = "home_tab_crossfade"
+                transitionSpec = {
+                    // Halaman meluncur mengikuti arah tab, seperti iOS
+                    val forward = targetState.ordinal >= initialState.ordinal
+                    val dir = if (forward) 1 else -1
+                    (slideInHorizontally(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    ) { width -> dir * width / 3 } + fadeIn(tween(220))) togetherWith
+                        (slideOutHorizontally(
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            )
+                        ) { width -> -dir * width / 3 } + fadeOut(tween(180)))
+                },
+                label = "home_tab_slide"
             ) { tab ->
                 when (tab) {
                     HomeTab.ACCOUNTS -> AccountsPage(
@@ -242,7 +265,9 @@ fun AccountSwitcherScreen(
                         onOpenUpdateDialog = onOpenUpdateDialog,
                         onToggleCardSound = onToggleCardSound,
                         onToggleBackgroundMonitor = onToggleBackgroundMonitor,
-                        onCloseAllWarmTabs = onCloseAllWarmTabs
+                        onCloseAllWarmTabs = onCloseAllWarmTabs,
+                        onExportBackup = onExportBackup,
+                        onImportBackup = onImportBackup
                     )
                 }
             }

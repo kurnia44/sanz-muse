@@ -256,6 +256,17 @@ class MainActivity : ComponentActivity() {
                         onRefreshTelemetry = { refreshTelemetry(probeNetwork = true, checkCookies = true) },
                         onOpenAccount = { target -> openAccount(target) },
                         onAddAccountClick = { showAddSheet = true },
+                        onExportBackup = { accountRepository.exportBackup(accounts) },
+                        onImportBackup = { json ->
+                            val restored = accountRepository.importBackup(json)
+                            if (restored.isNullOrEmpty()) {
+                                -1
+                            } else {
+                                accounts = restored
+                                accountRepository.saveAccounts(restored)
+                                restored.size
+                            }
+                        },
                         onRenameAccount = { target, newLabel -> renameAccount(target, newLabel) },
                         onPickAvatarPhoto = { target ->
                             pendingAvatarAccountId = target.id

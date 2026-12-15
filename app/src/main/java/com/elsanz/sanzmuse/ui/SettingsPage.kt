@@ -22,7 +22,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Restore
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.rounded.MarkChatUnread
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -63,9 +71,38 @@ fun SettingsPage(
     onToggleCardSound: (Boolean) -> Unit,
     onToggleBackgroundMonitor: (Boolean) -> Unit,
     onCloseAllWarmTabs: () -> Unit,
+    onExportBackup: () -> String = { "" },
+    onImportBackup: (String) -> Int = { -1 },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    var backupStatus by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            backupStatus = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(onExportBackup().toByteArray(Charsets.UTF_8))
+                } ?: error("stream kosong")
+                "Backup tersimpan."
+            }.getOrElse { "Backup gagal: ${it.message}" }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            backupStatus = runCatching {
+                val text = context.contentResolver.openInputStream(uri)?.use { input ->
+                    input.readBytes().toString(Charsets.UTF_8)
+                } ?: error("file kosong")
+                val count = onImportBackup(text)
+                if (count > 0) "Restore berhasil: $count kartu akun. Login ulang bila diminta."
+                else "File backup tidak valid."
+            }.getOrElse { "Restore gagal: ${it.message}" }
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -262,6 +299,98 @@ fun SettingsPage(
                             checked = backgroundMonitorEnabled,
                             onCheckedChange = onToggleBackgroundMonitor
                         )
+                    }
+                }
+            }
+        }
+
+
+        // Card: Backup & Restore kartu akun
+        item(key = "backup_card", contentType = "backup_card") {
+            Box(modifier = Modifier.padding(horizontal = 18.dp)) {
+                EditorialCard(
+                    shape = RoundedCornerShape(24.dp),
+                    containerColor = MuseColors.SurfaceWhite,
+                    borderColor = MuseColors.BorderSubtle
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 14.dp)
+                    ) {
+                        Text(
+                            text = "Backup & Restore Akun",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MuseColors.TextPrimary
+                        )
+                        Text(
+                            text = "Simpan kartu akun (nama, warna, avatar) ke file, pulihkan kapan saja. Sesi login tidak ikut terbawa.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MuseColors.TextSecondary,
+                            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Surface(
+                                onClick = { exportLauncher.launch("sanz-muse-backup.json") },
+                                shape = CircleShape,
+                                color = MuseColors.Accent,
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Backup,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Text(
+                                        text = "  Backup",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                        color = Color.White
+                                    )
+                                }
+                            }
+                            Surface(
+                                onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                                shape = CircleShape,
+                                color = MuseColors.SurfaceSoft,
+                                border = BorderStroke(1.dp, MuseColors.BorderSubtle),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(vertical = 11.dp),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Restore,
+                                        contentDescription = null,
+                                        tint = MuseColors.TextPrimary,
+                                        modifier = Modifier.size(17.dp)
+                                    )
+                                    Text(
+                                        text = "  Restore",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                        color = MuseColors.TextPrimary
+                                    )
+                                }
+                            }
+                        }
+                        backupStatus?.let { status ->
+                            Text(
+                                text = status,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MuseColors.TextSecondary,
+                                modifier = Modifier.padding(top = 10.dp)
+                            )
+                        }
                     }
                 }
             }

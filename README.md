@@ -35,6 +35,7 @@ APK terbaru ada di halaman **[Releases](https://github.com/kurnia44/sanz-muse/re
   sendiri oleh pengguna)
 - **Notifikasi & badge** — pesan baru di akun lain muncul sebagai badge
 - **Cek update dalam aplikasi** — dari GitHub Releases repository ini
+- **Backup & Restore kartu akun** — ekspor/impor JSON dari Pengaturan
 
 ## Build dari source
 
@@ -56,6 +57,13 @@ dengan perbaikan dan fitur tambahan di bawah ini. Terima kasih kepada
 peraja atas fondasi awalnya.
 
 ## Changelog
+
+### v1.6.0 — Animasi tab & Backup/Restore
+- Animasi ganti tab meluncur mengikuti arah tab seperti iOS, menyatu
+  dengan drag navbar Liquid Glass
+- **Backup & Restore kartu akun** dari Pengaturan: ekspor/impor file JSON
+  berisi nama, warna, ikon, avatar, dan statistik kartu (sesi login tidak
+  ikut terbawa; di perangkat sama sesi langsung tersambung)
 
 ### v1.5.2 — Tema terang putih
 - Halaman Muse dibuat putih dengan teks gelap seperti tema terang aplikasi

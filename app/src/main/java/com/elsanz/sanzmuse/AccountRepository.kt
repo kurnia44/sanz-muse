@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Base64
 import com.elsanz.sanzmuse.ui.AccentPreset
 import com.elsanz.sanzmuse.ui.AccountStatus
 import com.elsanz.sanzmuse.ui.AvatarIconPreset
@@ -159,6 +160,76 @@ class AccountRepository(context: Context) {
         }
         prefs.edit().putString(KEY_ACCOUNTS, array.toString()).apply()
     }
+
+
+    /** Backup kartu akun ke JSON (nama, warna, ikon, avatar, statistik).
+     *  Sesi login TIDAK ikut — di perangkat baru tetap login ulang,
+     *  di perangkat sama sesi langsung tersambung karena id dipertahankan. */
+    fun exportBackup(accounts: List<MuseAccount>): String {
+        val array = JSONArray()
+        accounts.forEach { account ->
+            array.put(JSONObject().apply {
+                put("id", account.id)
+                put("label", account.label)
+                put("accentId", account.accentId)
+                put("avatarIconId", account.avatarIconId)
+                put("targetUrl", account.targetUrl)
+                put("openCount", account.openCount)
+                put("totalSessionSeconds", account.totalSessionSeconds)
+                account.detectedName?.let { put("detectedName", it) }
+                account.avatarPath?.let { path ->
+                    runCatching {
+                        val file = File(path)
+                        if (file.exists() && file.length() in 1..2_000_000) {
+                            put("avatarBase64", Base64.encodeToString(file.readBytes(), Base64.NO_WRAP))
+                        }
+                    }
+                }
+            })
+        }
+        return JSONObject().apply {
+            put("app", "sanz-muse")
+            put("backupVersion", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("accounts", array)
+        }.toString(2)
+    }
+
+    /** Restore backup. Mengembalikan daftar akun, atau null bila file tidak valid. */
+    fun importBackup(json: String): List<MuseAccount>? = runCatching {
+        val root = JSONObject(json)
+        val array = root.getJSONArray("accounts")
+        require(array.length() > 0)
+        buildList(array.length()) {
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                val id = obj.optString("id").ifBlank { newProfileId() }
+                var avatarPath: String? = null
+                obj.optString("avatarBase64").takeIf { it.isNotBlank() }?.let { b64 ->
+                    runCatching {
+                        val dir = File(appContext.filesDir, "avatars").apply { mkdirs() }
+                        val file = File(dir, "$id.jpg")
+                        file.writeBytes(Base64.decode(b64, Base64.NO_WRAP))
+                        avatarPath = file.absolutePath
+                    }
+                }
+                add(
+                    MuseAccount(
+                        id = id,
+                        label = obj.optString("label", "Muse ${i + 1}"),
+                        status = AccountStatus.NEW,
+                        accentId = obj.optString("accentId", AccentPreset.ORANGE.id),
+                        avatarPath = avatarPath,
+                        avatarIconId = obj.optString("avatarIconId", AvatarIconPreset.INITIALS.id),
+                        targetUrl = obj.optString("targetUrl", MuseAccount.MUSE_BASE_URL),
+                        openCount = obj.optInt("openCount", 0),
+                        totalSessionSeconds = obj.optLong("totalSessionSeconds", 0L),
+                        detectedName = obj.optString("detectedName", "").takeIf { it.isNotBlank() }
+                    )
+                )
+            }
+        }
+    }.getOrNull()
 
     fun recordDailyOpen() {
         val keyFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
