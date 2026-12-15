@@ -51,14 +51,14 @@ import java.io.File
  */
 object MuseColors {
     // Warm, airy surfaces inspired by the commerce reference
-    val CanvasBg = Color(0xFFF6F5F1)
+    val CanvasBg = Color(0xFFFFFFFF)
     val SurfaceWhite = Color(0xFFFFFFFF)
-    val SurfaceSoft = Color(0xFFF0EFEA)
-    val SurfaceMuted = Color(0xFFE8E6DF)
+    val SurfaceSoft = Color(0xFFF7F7F8)
+    val SurfaceMuted = Color(0xFFEFEFF1)
 
     // Borders
-    val BorderSubtle = Color(0xFFE8E5DD)
-    val BorderStrong = Color(0xFFD7D3CA)
+    val BorderSubtle = Color(0xFFE6E7EB)
+    val BorderStrong = Color(0xFFD4D6DC)
 
     // Text hierarchy
     val TextPrimary = Color(0xFF171717)
@@ -73,9 +73,9 @@ object MuseColors {
     val InkOnAccent = Color(0xFFFFFFFF)
 
     // Obsidian bottom navigation bar
-    val NavBarBg = Color(0xFF111113)
-    val NavIconActive = Color(0xFFFFFFFF)
-    val NavIconInactive = Color(0xFF92939A)
+    val NavBarBg = Color(0xFFFFFFFF)
+    val NavIconActive = Color(0xFF14161A)
+    val NavIconInactive = Color(0xFF9AA0AA)
 
     // Semantic status tokens
     val StatusLive = Color(0xFF189E68)
@@ -98,14 +98,14 @@ object MuseColors {
     val BarOrange = Color(0xFF2D7FF9)
 
     // Dark WebView workspace overlay tokens
-    val ObsidianBg = Color(0xFF0B0D0F)
-    val SurfaceGlass = Color(0xF0141619)
-    val SurfaceElevated = Color(0xFF1C1F24)
-    val SurfaceHigh = Color(0xFF242830)
-    val WorkspaceBorder = Color(0xFF313742)
-    val WorkspaceTextPrimary = Color(0xFFF5F6F8)
-    val WorkspaceTextSecondary = Color(0xFFA8B0BC)
-    val WorkspaceTextMuted = Color(0xFF7D8592)
+    val ObsidianBg = Color(0xFFFFFFFF)
+    val SurfaceGlass = Color(0xF2FFFFFF)
+    val SurfaceElevated = Color(0xFFF2F3F5)
+    val SurfaceHigh = Color(0xFFE9EAEE)
+    val WorkspaceBorder = Color(0xFFE2E4E9)
+    val WorkspaceTextPrimary = Color(0xFF14161A)
+    val WorkspaceTextSecondary = Color(0xFF5A6270)
+    val WorkspaceTextMuted = Color(0xFF8A929E)
 }
 
 private val MuseEditorialColorScheme = lightColorScheme(

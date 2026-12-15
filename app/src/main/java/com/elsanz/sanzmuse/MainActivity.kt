@@ -52,6 +52,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        val config = android.content.res.Configuration(newBase.resources.configuration)
+        config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+            android.content.res.Configuration.UI_MODE_NIGHT_NO
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     private lateinit var accountRepository: AccountRepository
     private lateinit var telemetryCollector: TelemetryCollector
     private lateinit var backgroundWebViewHost: FrameLayout
@@ -595,12 +603,11 @@ class MainActivity : ComponentActivity() {
                 isAppearanceLightNavigationBars = true
             }
         } else {
-            val obsidian = 0xFF0B0D0F.toInt()
-            window.statusBarColor = obsidian
-            window.navigationBarColor = obsidian
+            window.statusBarColor = 0xFFFFFFFF.toInt()
+            window.navigationBarColor = 0xFFFFFFFF.toInt()
             WindowCompat.getInsetsController(window, window.decorView).apply {
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = false
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
             }
         }
     }

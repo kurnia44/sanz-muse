@@ -159,7 +159,7 @@ class MuseWebViewManager {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(0xFF060A07.toInt())
+            setBackgroundColor(0xFFFFFFFF.toInt())
             isVerticalScrollBarEnabled = true
             isHorizontalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
@@ -178,6 +178,12 @@ class MuseWebViewManager {
 
             settings.apply {
                 javaScriptEnabled = true
+                if (androidx.webkit.WebViewFeature.isFeatureSupported(
+                        androidx.webkit.WebViewFeature.ALGORITHMIC_DARKENING
+                    )
+                ) {
+                    androidx.webkit.WebSettingsCompat.setAlgorithmicDarkeningAllowed(this, false)
+                }
                 domStorageEnabled = true
                 databaseEnabled = true
                 cacheMode = WebSettings.LOAD_DEFAULT
@@ -214,6 +220,7 @@ class MuseWebViewManager {
                     super.onPageFinished(view, url)
                     if (view != null && url?.contains("muse.ai", ignoreCase = true) == true) {
                         saveLastMuseUrl(context, account.id, url)
+                        view.evaluateJavascript(LIGHT_THEME_JS, null)
                         view.evaluateJavascript(USAGE_OBSERVER_JS, null)
                     }
                 }
@@ -879,6 +886,37 @@ class MuseWebViewManager {
                 account.targetUrl
             }
         }
+        // Paksa tema terang/putih di halaman Muse (permintaan eLSanz).
+        private const val LIGHT_THEME_JS = """
+            (function(){
+              try {
+                ['theme','color-theme','muse-theme','appearance','colorMode'].forEach(function(k){
+                  try { localStorage.setItem(k, 'light'); } catch(e) {}
+                });
+              } catch(e) {}
+              function applyLight(){
+                var d = document.documentElement;
+                if (d) {
+                  d.classList.remove('dark');
+                  d.classList.add('light');
+                  d.style.colorScheme = 'light';
+                  d.setAttribute('data-theme', 'light');
+                  d.setAttribute('data-color-mode', 'light');
+                }
+                if (document.body) {
+                  document.body.classList.remove('dark');
+                  document.body.classList.add('light');
+                }
+              }
+              applyLight();
+              if (!window.__sanzLightTheme) {
+                window.__sanzLightTheme = true;
+                new MutationObserver(applyLight).observe(document.documentElement, {
+                  attributes: true, attributeFilter: ['class', 'data-theme', 'style']
+                });
+              }
+            })();
+        """
         private val USAGE_OBSERVER_JS = """
             (function() {
               if (!location.hostname || location.hostname.indexOf('muse.ai') === -1) return;
