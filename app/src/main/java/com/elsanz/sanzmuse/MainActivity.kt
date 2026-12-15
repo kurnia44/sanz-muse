@@ -52,14 +52,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
-
-    override fun attachBaseContext(newBase: android.content.Context) {
-        val config = android.content.res.Configuration(newBase.resources.configuration)
-        config.uiMode = (config.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
-            android.content.res.Configuration.UI_MODE_NIGHT_NO
-        super.attachBaseContext(newBase.createConfigurationContext(config))
-    }
-
     private lateinit var accountRepository: AccountRepository
     private lateinit var telemetryCollector: TelemetryCollector
     private lateinit var backgroundWebViewHost: FrameLayout

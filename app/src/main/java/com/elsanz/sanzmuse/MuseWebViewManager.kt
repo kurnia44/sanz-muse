@@ -178,12 +178,6 @@ class MuseWebViewManager {
 
             settings.apply {
                 javaScriptEnabled = true
-                if (androidx.webkit.WebViewFeature.isFeatureSupported(
-                        androidx.webkit.WebViewFeature.ALGORITHMIC_DARKENING
-                    )
-                ) {
-                    androidx.webkit.WebSettingsCompat.setAlgorithmicDarkeningAllowed(this, false)
-                }
                 domStorageEnabled = true
                 databaseEnabled = true
                 cacheMode = WebSettings.LOAD_DEFAULT
@@ -220,7 +214,7 @@ class MuseWebViewManager {
                     super.onPageFinished(view, url)
                     if (view != null && url?.contains("muse.ai", ignoreCase = true) == true) {
                         saveLastMuseUrl(context, account.id, url)
-                        view.evaluateJavascript(LIGHT_THEME_JS, null)
+                        view.evaluateJavascript(LIGHT_PAGE_JS, null)
                         view.evaluateJavascript(USAGE_OBSERVER_JS, null)
                     }
                 }
@@ -886,13 +880,43 @@ class MuseWebViewManager {
                 account.targetUrl
             }
         }
-        // Tema terang/putih di halaman Muse: cukup set preferensi tema,
-        // JANGAN utak-atik class DOM (bikin teks putih di atas putih).
-        private const val LIGHT_THEME_JS = """
+        // Halaman Muse putih seperti tema terang aplikasi resmi.
+        // Tema muse.ai dikunci gelap dari sisi situs, jadi halaman gelap
+        // dibalik warnanya (invert + hue-rotate): latar hitam jadi putih,
+        // teks putih jadi hitam, warna aksen tetap mendekati aslinya.
+        // Gambar/video dibalik dua kali agar tampil normal.
+        // Hanya diterapkan bila latar halaman terdeteksi gelap.
+        private const val LIGHT_PAGE_JS = """
             (function(){
-              ['theme','color-theme','muse-theme','appearance','colorMode'].forEach(function(k){
-                try { localStorage.setItem(k, 'light'); } catch(e) {}
-              });
+              function luminance(c){
+                var m = c && c.match(/\d+(\.\d+)?/g);
+                if (!m || m.length < 3) return 1;
+                return (0.2126*m[0] + 0.7152*m[1] + 0.0722*m[2]) / 255;
+              }
+              function apply(){
+                if (!document.body) return;
+                var bg = getComputedStyle(document.body).backgroundColor;
+                var rootBg = getComputedStyle(document.documentElement).backgroundColor;
+                var dark = Math.min(luminance(bg), luminance(rootBg)) < 0.35;
+                var id = 'sanz-light-page';
+                var el = document.getElementById(id);
+                if (dark && !el) {
+                  el = document.createElement('style');
+                  el.id = id;
+                  el.textContent =
+                    'html{filter:invert(1) hue-rotate(180deg);background:#fff !important;}' +
+                    'img,video,canvas,picture,[style*="background-image"]' +
+                    '{filter:invert(1) hue-rotate(180deg);}';
+                  document.head.appendChild(el);
+                } else if (!dark && el) {
+                  el.remove();
+                }
+              }
+              apply();
+              if (!window.__sanzLightPage) {
+                window.__sanzLightPage = true;
+                setInterval(apply, 1500);
+              }
             })();
         """
         private val USAGE_OBSERVER_JS = """
