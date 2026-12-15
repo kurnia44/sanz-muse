@@ -1,4 +1,4 @@
-# Fix crash v1.4.7-fix (fork eLSanz dari peraja/muse-multi)
+# Sanz Muse — catatan fix crash v1.4.7-fix, rename total v1.4.8
 
 Rebuild agar tidak force close di HP Android/HyperOS baru (mis. Poco F8 Pro).
 Upstream v1.4.6 (commit 0eb7a39) force close; perubahan di fork ini:

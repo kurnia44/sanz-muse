@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import android.Manifest
 import android.content.ClipData
@@ -114,12 +114,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
-import com.museai.container.GroupRoom
-import com.museai.container.PendingGroupAttachment
-import com.museai.container.RoomMember
-import com.museai.container.SpaceConfig
-import com.museai.container.SpaceMessage
-import com.museai.container.formatAttachmentSize
+import com.elsanz.sanzmuse.GroupRoom
+import com.elsanz.sanzmuse.PendingGroupAttachment
+import com.elsanz.sanzmuse.RoomMember
+import com.elsanz.sanzmuse.SpaceConfig
+import com.elsanz.sanzmuse.SpaceMessage
+import com.elsanz.sanzmuse.formatAttachmentSize
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

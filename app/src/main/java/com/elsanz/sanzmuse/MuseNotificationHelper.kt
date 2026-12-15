@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.Manifest
 import android.app.NotificationChannel

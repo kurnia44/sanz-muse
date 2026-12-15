@@ -1,5 +1,5 @@
-# ProGuard / R8 rules for Muse Multi (with obfuscation enabled for internal classes)
--keep public class com.museai.container.MainActivity { *; }
+# ProGuard / R8 rules for Sanz Muse (with obfuscation enabled for internal classes)
+-keep public class com.elsanz.sanzmuse.MainActivity { *; }
 
 # Keep AndroidX WebKit multi-profile interfaces & boundary classes
 -keep class androidx.webkit.** { *; }

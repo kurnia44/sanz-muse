@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import android.graphics.BitmapFactory
 
@@ -99,8 +99,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import com.museai.container.AppUpdateInfo
-import com.museai.container.R
+import com.elsanz.sanzmuse.AppUpdateInfo
+import com.elsanz.sanzmuse.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -440,7 +440,7 @@ private fun AccountsPage(
 
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
-                                text = "Muse Multi",
+                                text = "Sanz Muse",
                                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 21.sp),
                                 color = MuseColors.TextPrimary,
                                 maxLines = 1,

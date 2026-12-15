@@ -42,16 +42,16 @@ val spaceEndpointHex = encodeSecretHex(rawSpaceUrl, spaceMask)
 val spaceClientKeyHex = encodeSecretHex(rawSpaceClientKey, spaceMask)
 
 android {
-    namespace = "com.museai.container"
+    namespace = "com.elsanz.sanzmuse"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.peraja.musemulti"
+        applicationId = "com.elsanz.sanzmuse"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.4.7-fix"
+        versionCode = 16
+        versionName = "1.4.8"
 
         buildConfigField("String", "SPACE_MASK_HEX", "\"$spaceMaskHex\"")
         buildConfigField("String", "SPACE_EP_HEX", "\"$spaceEndpointHex\"")

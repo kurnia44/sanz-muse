@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.Manifest
 import android.app.Activity
@@ -32,19 +32,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
-import com.museai.container.ui.AccountFilter
-import com.museai.container.ui.AccountStatus
-import com.museai.container.ui.AccountSwitcherScreen
-import com.museai.container.ui.AddAccountSheet
-import com.museai.container.ui.CardSoundEffects
-import com.museai.container.ui.DailyActivityPoint
-import com.museai.container.ui.GroupRoomPage
-import com.museai.container.ui.HomeTab
-import com.museai.container.ui.HomeTelemetry
-import com.museai.container.ui.MuseAccount
-import com.museai.container.ui.MuseUsageQuota
-import com.museai.container.ui.MuseVaultTheme
-import com.museai.container.ui.WebViewWorkspaceScreen
+import com.elsanz.sanzmuse.ui.AccountFilter
+import com.elsanz.sanzmuse.ui.AccountStatus
+import com.elsanz.sanzmuse.ui.AccountSwitcherScreen
+import com.elsanz.sanzmuse.ui.AddAccountSheet
+import com.elsanz.sanzmuse.ui.CardSoundEffects
+import com.elsanz.sanzmuse.ui.DailyActivityPoint
+import com.elsanz.sanzmuse.ui.GroupRoomPage
+import com.elsanz.sanzmuse.ui.HomeTab
+import com.elsanz.sanzmuse.ui.HomeTelemetry
+import com.elsanz.sanzmuse.ui.MuseAccount
+import com.elsanz.sanzmuse.ui.MuseUsageQuota
+import com.elsanz.sanzmuse.ui.MuseVaultTheme
+import com.elsanz.sanzmuse.ui.WebViewWorkspaceScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -865,7 +865,7 @@ class MainActivity : ComponentActivity() {
                     if (manual) {
                         Toast.makeText(
                             this@MainActivity,
-                            "Muse Multi sudah versi terbaru (v${result.currentVersion})",
+                            "Sanz Muse sudah versi terbaru (v${result.currentVersion})",
                             Toast.LENGTH_SHORT
                         ).show()
                     }

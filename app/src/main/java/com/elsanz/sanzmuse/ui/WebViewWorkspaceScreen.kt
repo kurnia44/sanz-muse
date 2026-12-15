@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import android.content.Context
 import android.view.ViewGroup
@@ -428,7 +428,7 @@ fun WebViewWorkspaceScreen(
                             loadProgress = newProgress
                         }.apply {
                             if (url.isNullOrBlank() || url == "about:blank") {
-                                loadUrl(com.museai.container.MuseWebViewManager.resolveInitialUrl(ctx, activeAccount))
+                                loadUrl(com.elsanz.sanzmuse.MuseWebViewManager.resolveInitialUrl(ctx, activeAccount))
                             }
                             currentWebView = this
                         }

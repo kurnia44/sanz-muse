@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

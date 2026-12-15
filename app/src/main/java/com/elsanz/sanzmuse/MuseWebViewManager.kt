@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.annotation.SuppressLint
 import android.app.DownloadManager
@@ -31,8 +31,8 @@ import android.widget.Toast
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.museai.container.ui.MuseAccount
-import com.museai.container.ui.MuseUsageQuota
+import com.elsanz.sanzmuse.ui.MuseAccount
+import com.elsanz.sanzmuse.ui.MuseUsageQuota
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream

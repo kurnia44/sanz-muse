@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -45,8 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.museai.container.AppUpdateInfo
-import com.museai.container.R
+import com.elsanz.sanzmuse.AppUpdateInfo
+import com.elsanz.sanzmuse.R
 
 @Composable
 fun SettingsPage(
@@ -114,7 +114,7 @@ fun SettingsPage(
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.ic_muse_mascots),
-                                contentDescription = "Muse Multi",
+                                contentDescription = "Sanz Muse",
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .width(72.dp)
@@ -125,13 +125,13 @@ fun SettingsPage(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
-                                    text = "Muse Multi v$installedVersion",
+                                    text = "Sanz Muse v$installedVersion",
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                     color = MuseColors.TextPrimary
                                 )
                                 Text(
                                     text = updateStatusMessage
-                                        ?: "Terhubung ke GitHub peraja/muse-multi",
+                                        ?: "Terhubung ke GitHub kurnia44/sanz-muse",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (availableUpdate != null) MuseColors.AccentText else MuseColors.TextSecondary,
                                     maxLines = 2,
@@ -182,7 +182,7 @@ fun SettingsPage(
                             Surface(
                                 onClick = {
                                     val url = availableUpdate?.releasePageUrl
-                                        ?: "https://github.com/peraja/muse-multi/releases"
+                                        ?: "https://github.com/kurnia44/sanz-muse/releases"
                                     runCatching {
                                         context.startActivity(
                                             Intent(Intent.ACTION_VIEW, Uri.parse(url))

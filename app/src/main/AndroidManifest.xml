@@ -10,10 +10,10 @@
         android:allowBackup="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="Muse Multi"
+        android:label="Sanz Muse"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MuseMulti"
+        android:theme="@style/Theme.SanzMuse"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"

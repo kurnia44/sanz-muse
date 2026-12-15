@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.content.Context
 import android.net.Uri
@@ -8,7 +8,7 @@ import android.util.Base64
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.museai.container.ui.MuseAccount
+import com.elsanz.sanzmuse.ui.MuseAccount
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
@@ -376,7 +376,7 @@ internal class CloudflareSpaceClient(context: Context) {
             readTimeout = 12000
             instanceFollowRedirects = true
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "MuseMulti-Android")
+            setRequestProperty("User-Agent", "SanzMuse-Android")
             if (DEFAULT_CLIENT_KEY.isNotBlank()) {
                 setRequestProperty("X-Muse-Client", DEFAULT_CLIENT_KEY)
             }

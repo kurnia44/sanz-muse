@@ -1,15 +1,15 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import com.museai.container.ui.AccentPreset
-import com.museai.container.ui.AccountStatus
-import com.museai.container.ui.AvatarIconPreset
-import com.museai.container.ui.DailyActivityPoint
-import com.museai.container.ui.MuseAccount
-import com.museai.container.ui.MuseUsageQuota
+import com.elsanz.sanzmuse.ui.AccentPreset
+import com.elsanz.sanzmuse.ui.AccountStatus
+import com.elsanz.sanzmuse.ui.AvatarIconPreset
+import com.elsanz.sanzmuse.ui.DailyActivityPoint
+import com.elsanz.sanzmuse.ui.MuseAccount
+import com.elsanz.sanzmuse.ui.MuseUsageQuota
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

@@ -1,4 +1,4 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.content.Context
 import android.content.Intent
@@ -34,8 +34,8 @@ sealed interface UpdateCheckResult {
 }
 
 object GitHubUpdateManager {
-    private const val REPO_OWNER = "peraja"
-    private const val REPO_NAME = "muse-multi"
+    private const val REPO_OWNER = "kurnia44"
+    private const val REPO_NAME = "sanz-muse"
     private const val LATEST_RELEASE_API = "https://api.github.com/repos/$REPO_OWNER/$REPO_NAME/releases/latest"
 
     fun getInstalledVersionName(context: Context): String {
@@ -61,7 +61,7 @@ object GitHubUpdateManager {
                 readTimeout = 8000
                 instanceFollowRedirects = true
                 setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "MuseMulti-Android/$currentVersion")
+                setRequestProperty("User-Agent", "SanzMuse-Android/$currentVersion")
             }
 
             try {
@@ -104,7 +104,7 @@ object GitHubUpdateManager {
                     return@withContext UpdateCheckResult.Error("Rilis $tag belum memiliki file APK")
                 }
 
-                val title = json.optString("name", "").trim().ifEmpty { "Muse Multi $tag" }
+                val title = json.optString("name", "").trim().ifEmpty { "Sanz Muse $tag" }
                 val notes = json.optString("body", "").trim()
                 val htmlUrl = json.optString("html_url", "https://github.com/$REPO_OWNER/$REPO_NAME/releases/latest")
 
@@ -135,7 +135,7 @@ object GitHubUpdateManager {
         runCatching {
             val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
             updatesDir.listFiles()?.forEach { it.delete() }
-            val outFile = File(updatesDir, "MuseMulti-${info.latestVersion}.apk")
+            val outFile = File(updatesDir, "SanzMuse-${info.latestVersion}.apk")
 
             var currentUrl = info.apkUrl
             var redirects = 0
@@ -146,7 +146,7 @@ object GitHubUpdateManager {
                     connectTimeout = 12000
                     readTimeout = 20000
                     instanceFollowRedirects = false
-                    setRequestProperty("User-Agent", "MuseMulti-Android")
+                    setRequestProperty("User-Agent", "SanzMuse-Android")
                 }
                 val code = conn.responseCode
                 if (code in 300..399 && redirects < 5) {
@@ -198,7 +198,7 @@ object GitHubUpdateManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
             Toast.makeText(
                 context,
-                "Aktifkan 'Izinkan dari sumber ini' untuk Muse Multi, lalu tekan Pasang lagi.",
+                "Aktifkan 'Izinkan dari sumber ini' untuk Sanz Muse, lalu tekan Pasang lagi.",
                 Toast.LENGTH_LONG
             ).show()
             val settingsIntent = Intent(

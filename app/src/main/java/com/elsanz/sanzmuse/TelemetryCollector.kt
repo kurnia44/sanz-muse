@@ -1,12 +1,12 @@
-package com.museai.container
+package com.elsanz.sanzmuse
 
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Environment
 import android.os.StatFs
 import androidx.webkit.WebViewCompat
-import com.museai.container.ui.HomeTelemetry
-import com.museai.container.ui.MuseAccount
+import com.elsanz.sanzmuse.ui.HomeTelemetry
+import com.elsanz.sanzmuse.ui.MuseAccount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -76,7 +76,7 @@ class TelemetryCollector(private val context: Context) {
                 connectTimeout = 4500
                 readTimeout = 4500
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "MuseMultiContainer/1.0")
+                setRequestProperty("User-Agent", "SanzMuseContainer/1.0")
             }
             try {
                 val code = conn.responseCode
@@ -86,7 +86,7 @@ class TelemetryCollector(private val context: Context) {
                         connectTimeout = 4500
                         readTimeout = 4500
                         instanceFollowRedirects = true
-                        setRequestProperty("User-Agent", "MuseMultiContainer/1.0")
+                        setRequestProperty("User-Agent", "SanzMuseContainer/1.0")
                         setRequestProperty("Range", "bytes=0-0")
                     }
                     try {

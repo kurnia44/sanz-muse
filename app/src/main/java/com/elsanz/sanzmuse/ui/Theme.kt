@@ -1,4 +1,4 @@
-package com.museai.container.ui
+package com.elsanz.sanzmuse.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
