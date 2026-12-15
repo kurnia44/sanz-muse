@@ -1876,12 +1876,17 @@ private fun EditorialBottomNavBar(
                 .fillMaxWidth()
                 .height(68.dp)
                 .onSizeChanged { barWidthPx = it.width }
+                .graphicsLayer {
+                    shadowElevation = 28f
+                    shape = RoundedCornerShape(34.dp)
+                    clip = false
+                }
                 .clip(RoundedCornerShape(34.dp))
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
                         backgroundColor = Color(0xFFFFFFFF),
-                        tint = HazeTint(Color(0xFFFFFFFF).copy(alpha = 0.55f)),
+                        tint = HazeTint(Color(0xFFFFFFFF).copy(alpha = 0.72f)),
                         blurRadius = 28.dp,
                         noiseFactor = 0.06f
                     )
@@ -1899,9 +1904,9 @@ private fun EditorialBottomNavBar(
                     width = 1.dp,
                     brush = Brush.verticalGradient(
                         listOf(
-                            Color.White.copy(alpha = 0.90f),
-                            Color.Black.copy(alpha = 0.08f),
-                            Color.Black.copy(alpha = 0.14f)
+                            Color.White.copy(alpha = 0.95f),
+                            Color.Black.copy(alpha = 0.16f),
+                            Color.Black.copy(alpha = 0.22f)
                         )
                     ),
                     shape = RoundedCornerShape(34.dp)
@@ -1933,8 +1938,8 @@ private fun EditorialBottomNavBar(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.95f),
-                                    Color(0xFFEDEEF1).copy(alpha = 0.90f)
+                                    Color(0xFFF4F5F7).copy(alpha = 0.98f),
+                                    Color(0xFFE3E5EA).copy(alpha = 0.98f)
                                 )
                             )
                         )
@@ -1943,7 +1948,7 @@ private fun EditorialBottomNavBar(
                             brush = Brush.verticalGradient(
                                 listOf(
                                     Color.White.copy(alpha = 0.95f),
-                                    Color.Black.copy(alpha = 0.10f)
+                                    Color.Black.copy(alpha = 0.18f)
                                 )
                             ),
                             shape = RoundedCornerShape(27.dp)
@@ -2021,7 +2026,7 @@ private fun BottomNavIconItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tint = if (selected) Color(0xFF14161A) else Color(0xFF9AA0AA)
+    val tint = if (selected) Color(0xFF14161A) else Color(0xFF6E7580)
     val iconScale by animateFloatAsState(
         targetValue = if (selected) 1.12f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),

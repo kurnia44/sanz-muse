@@ -886,35 +886,13 @@ class MuseWebViewManager {
                 account.targetUrl
             }
         }
-        // Paksa tema terang/putih di halaman Muse (permintaan eLSanz).
+        // Tema terang/putih di halaman Muse: cukup set preferensi tema,
+        // JANGAN utak-atik class DOM (bikin teks putih di atas putih).
         private const val LIGHT_THEME_JS = """
             (function(){
-              try {
-                ['theme','color-theme','muse-theme','appearance','colorMode'].forEach(function(k){
-                  try { localStorage.setItem(k, 'light'); } catch(e) {}
-                });
-              } catch(e) {}
-              function applyLight(){
-                var d = document.documentElement;
-                if (d) {
-                  d.classList.remove('dark');
-                  d.classList.add('light');
-                  d.style.colorScheme = 'light';
-                  d.setAttribute('data-theme', 'light');
-                  d.setAttribute('data-color-mode', 'light');
-                }
-                if (document.body) {
-                  document.body.classList.remove('dark');
-                  document.body.classList.add('light');
-                }
-              }
-              applyLight();
-              if (!window.__sanzLightTheme) {
-                window.__sanzLightTheme = true;
-                new MutationObserver(applyLight).observe(document.documentElement, {
-                  attributes: true, attributeFilter: ['class', 'data-theme', 'style']
-                });
-              }
+              ['theme','color-theme','muse-theme','appearance','colorMode'].forEach(function(k){
+                try { localStorage.setItem(k, 'light'); } catch(e) {}
+              });
             })();
         """
         private val USAGE_OBSERVER_JS = """
