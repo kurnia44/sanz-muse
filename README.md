@@ -58,6 +58,10 @@ peraja atas fondasi awalnya.
 
 ## Changelog
 
+### v1.6.1 — Geser halaman pindah tab
+- Geser halaman ke kiri/kanan untuk berpindah tab (Akun, Monitor, Grup,
+  Pengaturan), animasi mengikuti arah geseran
+
 ### v1.6.0 — Animasi tab & Backup/Restore
 - Animasi ganti tab meluncur mengikuti arah tab seperti iOS, menyatu
   dengan drag navbar Liquid Glass

@@ -197,7 +197,31 @@ fun AccountSwitcherScreen(
     val navHazeState = rememberHazeState()
     MonitorCanvasBackground(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
-          Box(modifier = Modifier.fillMaxSize().hazeSource(navHazeState)) {
+          Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(navHazeState)
+                .pointerInput(selectedHomeTab) {
+                    // Geser halaman kiri/kanan untuk pindah tab
+                    var totalDragX = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { totalDragX = 0f },
+                        onDragEnd = {
+                            val threshold = 90.dp.toPx()
+                            val tabs = HomeTab.entries
+                            val index = tabs.indexOf(selectedHomeTab)
+                            when {
+                                totalDragX < -threshold && index < tabs.lastIndex ->
+                                    onHomeTabSelected(tabs[index + 1])
+                                totalDragX > threshold && index > 0 ->
+                                    onHomeTabSelected(tabs[index - 1])
+                            }
+                            totalDragX = 0f
+                        },
+                        onDragCancel = { totalDragX = 0f }
+                    ) { _, dragAmount -> totalDragX += dragAmount }
+                }
+          ) {
             AnimatedContent(
                 targetState = selectedHomeTab,
                 transitionSpec = {
