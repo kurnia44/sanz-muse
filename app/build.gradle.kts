@@ -50,8 +50,8 @@ android {
         applicationId = "com.elsanz.sanzmuse"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.4.8"
+        versionCode = 17
+        versionName = "1.4.9"
 
         buildConfigField("String", "SPACE_MASK_HEX", "\"$spaceMaskHex\"")
         buildConfigField("String", "SPACE_EP_HEX", "\"$spaceEndpointHex\"")
@@ -118,4 +118,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("dev.chrisbanes.haze:haze:1.6.10")
 }

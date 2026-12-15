@@ -3,6 +3,16 @@ package com.elsanz.sanzmuse.ui
 import android.graphics.BitmapFactory
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.onSizeChanged
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -177,8 +187,10 @@ fun AccountSwitcherScreen(
         accounts.firstOrNull { it.id == avatarEditingAccountId }
     }
 
+    val navHazeState = rememberHazeState()
     MonitorCanvasBackground(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
+          Box(modifier = Modifier.fillMaxSize().hazeSource(navHazeState)) {
             Crossfade(
                 targetState = selectedHomeTab,
                 animationSpec = tween(durationMillis = 150),
@@ -235,6 +247,7 @@ fun AccountSwitcherScreen(
                 }
             }
 
+          }
             val totalUnread = remember(accounts) { accounts.sumOf { it.unreadCount } }
             EditorialBottomNavBar(
                 selectedTab = selectedHomeTab,
@@ -242,6 +255,7 @@ fun AccountSwitcherScreen(
                 hasUpdateAvailable = availableUpdate != null,
                 onTabSelected = onHomeTabSelected,
                 onAddClick = onAddAccountClick,
+                hazeState = navHazeState,
                 modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
@@ -1813,68 +1827,187 @@ private fun EditorialBottomNavBar(
     hasUpdateAvailable: Boolean,
     onTabSelected: (HomeTab) -> Unit,
     onAddClick: () -> Unit,
+    hazeState: HazeState,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        color = MuseColors.NavBarBg,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
-        shadowElevation = 8.dp
+    // Liquid Glass floating tab bar ala iOS: pill melayang, blur backdrop asli,
+    // indikator kaca bisa digeser/drag menyusuri tab seperti iOS.
+    val tabs = listOf(HomeTab.ACCOUNTS, HomeTab.MONITOR, null, HomeTab.GROUP_ROOM, HomeTab.SETTINGS)
+    val selectedSlot = tabs.indexOf(selectedTab).coerceAtLeast(0)
+    var barWidthPx by remember { mutableIntStateOf(0) }
+    var dragging by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
+
+    val slotWidthPx = if (barWidthPx > 0) barWidthPx / 5f else 0f
+    val indicatorX by animateFloatAsState(
+        targetValue = slotWidthPx * selectedSlot,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "liquid_glass_indicator"
+    )
+    val indicatorScale by animateFloatAsState(
+        targetValue = if (dragging) 1.18f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "liquid_glass_scale"
+    )
+
+    fun selectAt(x: Float) {
+        if (slotWidthPx <= 0f) return
+        val slot = (x / slotWidthPx).toInt().coerceIn(0, 4)
+        val tab = tabs[slot] ?: return
+        if (tab != selectedTab) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onTabSelected(tab)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 18.dp)
+            .padding(bottom = 14.dp)
     ) {
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BottomNavIconItem(
-                icon = Icons.Rounded.Home,
-                label = "Akun",
-                selected = selectedTab == HomeTab.ACCOUNTS,
-                badgeCount = totalUnread,
-                onClick = { onTabSelected(HomeTab.ACCOUNTS) }
-            )
-            BottomNavIconItem(
-                icon = Icons.Rounded.QueryStats,
-                label = "Monitor",
-                selected = selectedTab == HomeTab.MONITOR,
-                onClick = { onTabSelected(HomeTab.MONITOR) }
-            )
-
-            Surface(
-                onClick = onAddClick,
-                shape = CircleShape,
-                color = MuseColors.Accent,
-                modifier = Modifier
-                    .width(64.dp)
-                    .height(44.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Tambah Akun",
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                .height(68.dp)
+                .onSizeChanged { barWidthPx = it.width }
+                .clip(RoundedCornerShape(34.dp))
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        backgroundColor = Color(0xFF101012),
+                        tint = HazeTint(Color(0xFF101012).copy(alpha = 0.55f)),
+                        blurRadius = 28.dp,
+                        noiseFactor = 0.06f
                     )
+                )
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.14f),
+                            Color.White.copy(alpha = 0.03f),
+                            Color.Black.copy(alpha = 0.10f)
+                        )
+                    )
+                )
+                .border(
+                    width = 1.dp,
+                    brush = Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.45f),
+                            Color.White.copy(alpha = 0.08f),
+                            Color.White.copy(alpha = 0.22f)
+                        )
+                    ),
+                    shape = RoundedCornerShape(34.dp)
+                )
+                .pointerInput(Unit) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset -> dragging = true; selectAt(offset.x) },
+                        onDragEnd = { dragging = false },
+                        onDragCancel = { dragging = false }
+                    ) { change, _ ->
+                        change.consume()
+                        selectAt(change.position.x)
+                    }
                 }
+        ) {
+            // Indikator kaca yang meluncur mengikuti tab / jari
+            if (slotWidthPx > 0f) {
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(indicatorX.roundToInt(), 0) }
+                        .width(with(density) { slotWidthPx.toDp() })
+                        .fillMaxHeight()
+                        .padding(horizontal = 5.dp, vertical = 7.dp)
+                        .graphicsLayer {
+                            scaleX = indicatorScale
+                            scaleY = indicatorScale
+                        }
+                        .clip(RoundedCornerShape(27.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.30f),
+                                    Color.White.copy(alpha = 0.14f)
+                                )
+                            )
+                        )
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.55f),
+                                    Color.White.copy(alpha = 0.12f)
+                                )
+                            ),
+                            shape = RoundedCornerShape(27.dp)
+                        )
+                )
             }
 
-            BottomNavIconItem(
-                icon = Icons.Rounded.Groups,
-                label = "Grup",
-                selected = selectedTab == HomeTab.GROUP_ROOM,
-                onClick = { onTabSelected(HomeTab.GROUP_ROOM) }
-            )
-            BottomNavIconItem(
-                icon = Icons.Rounded.Settings,
-                label = "Pengaturan",
-                selected = selectedTab == HomeTab.SETTINGS,
-                badgeCount = if (hasUpdateAvailable) 1 else 0,
-                onClick = { onTabSelected(HomeTab.SETTINGS) }
-            )
+            Row(
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BottomNavIconItem(
+                    icon = Icons.Rounded.Home,
+                    label = "Akun",
+                    selected = selectedTab == HomeTab.ACCOUNTS,
+                    badgeCount = totalUnread,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onTabSelected(HomeTab.ACCOUNTS) }
+                )
+                BottomNavIconItem(
+                    icon = Icons.Rounded.QueryStats,
+                    label = "Monitor",
+                    selected = selectedTab == HomeTab.MONITOR,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onTabSelected(HomeTab.MONITOR) }
+                )
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        onClick = onAddClick,
+                        shape = CircleShape,
+                        color = MuseColors.Accent.copy(alpha = 0.92f),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.size(50.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Add,
+                                contentDescription = "Tambah Akun",
+                                tint = Color.White,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
+                    }
+                }
+                BottomNavIconItem(
+                    icon = Icons.Rounded.Groups,
+                    label = "Grup",
+                    selected = selectedTab == HomeTab.GROUP_ROOM,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onTabSelected(HomeTab.GROUP_ROOM) }
+                )
+                BottomNavIconItem(
+                    icon = Icons.Rounded.Settings,
+                    label = "Pengaturan",
+                    selected = selectedTab == HomeTab.SETTINGS,
+                    badgeCount = if (hasUpdateAvailable) 1 else 0,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onTabSelected(HomeTab.SETTINGS) }
+                )
+            }
         }
     }
 }
@@ -1885,44 +2018,43 @@ private fun BottomNavIconItem(
     label: String,
     selected: Boolean,
     badgeCount: Int = 0,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tint = if (selected) MuseColors.NavIconActive else MuseColors.NavIconInactive
+    val tint = if (selected) Color.White else Color.White.copy(alpha = 0.55f)
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.12f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "nav_icon_scale"
+    )
     Box(
-        modifier = Modifier
-            .size(48.dp)
+        modifier = modifier
+            .fillMaxHeight()
             .clip(CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Box {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = tint,
-                    modifier = Modifier.size(22.dp)
-                )
-                if (badgeCount > 0) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 4.dp, y = (-2).dp)
-                            .size(9.dp)
-                            .clip(CircleShape)
-                            .background(MuseColors.StatusDanger)
-                    )
-                }
-            }
-            if (selected) {
+        Box {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier
+                    .size(25.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+            )
+            if (badgeCount > 0) {
                 Box(
                     modifier = Modifier
-                        .size(4.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = 5.dp, y = (-3).dp)
+                        .size(9.dp)
                         .clip(CircleShape)
-                        .background(MuseColors.Accent)
+                        .background(MuseColors.StatusDanger)
+                        .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape)
                 )
             }
         }
